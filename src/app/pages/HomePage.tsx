@@ -15,9 +15,8 @@ import { ColorGradingShowcase } from "../components/ColorGradingShowcase";
 import { AccordionVinylCard } from "../components/AccordionVinylCard";
 import { useTheme } from "../components/ThemeContext";
 import { useSound } from "../components/SoundEngine";
-import { TextRevealByWord, LineReveal, MagneticWrap, ParallaxWrap } from "../components/TextReveal";
+import { LineReveal, MagneticWrap } from "../components/TextReveal";
 
-import logoImg from "../../imports/finaLOGO.png";
 import heroBgOverride from "../../imports/hero-bg-override.jpg";
 import neonSignImg from "../../imports/neon-sign.png";
 
@@ -80,10 +79,6 @@ export function HomePage() {
     { id: "underground", title: "Underground", roles: "EDITOR - PRODUCER", year: "2024", image: "https://images.unsplash.com/photo-1598387181032-a3103a2db5b3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxncnVuZ2UlMjByb2NrJTIwYmFuZCUyMHBlcmZvcm1hbmNlfGVufDF8fHx8MTc3NjE4NjYzMXww&ixlib=rb-4.1.0&q=80&w=1080", bgColor: "var(--pastel-mint)" },
     { id: "cinema-verite", title: "Cinema Verite", roles: "DOP - EDITOR", year: "2025", image: "https://images.unsplash.com/photo-1679411156707-9e97efa60381?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjaW5lbWF0aWMlMjBmaWxtJTIwY2FtZXJhJTIwdmludGFnZXxlbnwxfHx8fDE3NzYxODY2MzB8MA&ixlib=rb-4.1.0&q=80&w=1080", bgColor: "var(--pastel-sand)" },
   ];
-
-  const tickerText = "FILMMAKER \u2022 DOP \u2022 COLORIST \u2022 VISUAL STORYTELLER \u2022 ANALOG CINEMA \u2022 35MM FILM \u2022 MUSIC VIDEOS \u2022 DOCUMENTARIES \u2022 ";
-
-
 
   return (
     <div className="min-h-screen overflow-hidden">
@@ -172,28 +167,6 @@ export function HomePage() {
         </nav>
       </section>
 
-      {/* ═══ DUAL TICKER MARQUEE ═══ */}
-      <div className="py-8 sm:py-10 overflow-hidden border-y border-[#C14F3A]/20" style={{ backgroundColor: colors.bgAlt }}>
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
-          <div className="ticker-animate whitespace-nowrap mb-3">
-            <span className="text-[#F4E8D8]/30 uppercase tracking-[0.4em] text-xs sm:text-sm">
-              {tickerText.repeat(4)}
-            </span>
-          </div>
-          <div className="ticker-reverse whitespace-nowrap">
-            <span className="text-[#C14F3A]/15 uppercase tracking-[0.4em] text-xs sm:text-sm">
-              {tickerText.repeat(4)}
-            </span>
-          </div>
-        </motion.div>
-      </div>
-
-
       {/* ═══ FEATURED PROJECTS with 3D tilt cards ═══ */}
       <section ref={featuredRef} className="py-12 sm:py-24 px-4 sm:px-6 max-w-7xl mx-auto">
         <motion.div
@@ -238,107 +211,8 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* ═══ PHILOSOPHY with scroll-driven text reveal ═══ */}
-      <section className="py-24 sm:py-40 px-4 sm:px-6 relative overflow-hidden" style={{ backgroundColor: colors.bgAlt }}>
-        <div className="absolute inset-0 scanlines pointer-events-none" />
-        <div className="absolute inset-0 opacity-15 bg-black/10" />
-
-        <div className="max-w-5xl mx-auto relative z-10">
-          <ParallaxWrap speed={-0.15}>
-            <motion.img
-              src={logoImg}
-              alt=""
-              className="h-10 sm:h-14 mx-auto mb-10 sm:mb-14"
-              whileInView={{ opacity: [0.05, 0.2, 0.05] }}
-              transition={{ duration: 6, repeat: Infinity }}
-              viewport={{ once: true }}
-            />
-          </ParallaxWrap>
-
-          <TextRevealByWord
-            text='Every frame tells a story, every shot captures a feeling. Cinema is not just what you see — it is what you feel when the lights go down and the world disappears.'
-            className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black uppercase italic text-[#F4E8D8] text-center leading-tight"
-          />
-
-          <motion.div
-            initial={{ scaleX: 0 }}
-            whileInView={{ scaleX: 1 }}
-            transition={{ duration: 1, delay: 0.3 }}
-            viewport={{ once: true }}
-            className="h-[1px] w-24 bg-[#C14F3A]/30 mx-auto mt-10 sm:mt-14 mb-6"
-          />
-
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.5 }}
-            viewport={{ once: true }}
-            className="text-[#9CAF88] text-sm sm:text-base leading-relaxed max-w-2xl mx-auto text-center"
-          >
-            Inspired by the raw energy of 90s underground culture and the timeless beauty of analog film, I create visual narratives that challenge conventions and celebrate imperfection.
-          </motion.p>
-        </div>
-      </section>
-
       {/* ═══ COLOR GRADING SHOWCASE ═══ */}
       <ColorGradingShowcase />
-
-      {/* ═══ CTA / CONTACT ═══ */}
-      <section className="py-24 sm:py-36 px-4 sm:px-6 relative overflow-hidden" style={{ backgroundColor: colors.bgAlt }}>
-        <div className="absolute inset-0 opacity-10 bg-black/10" />
-
-        {/* Floating decorative elements */}
-        <ParallaxWrap speed={0.2} className="absolute top-10 left-10 opacity-10">
-          <div className="w-40 h-40 border border-[#C14F3A]/30 rounded-full" />
-        </ParallaxWrap>
-        <ParallaxWrap speed={-0.15} className="absolute bottom-10 right-10 opacity-10">
-          <div className="w-60 h-60 border border-[#E0A458]/20 rounded-full" />
-        </ParallaxWrap>
-
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, ease: [0.215, 0.61, 0.355, 1] }}
-          viewport={{ once: true }}
-          className="max-w-4xl mx-auto text-center relative z-10"
-        >
-          <LineReveal>
-            <h2 className="text-3xl sm:text-5xl md:text-7xl font-black uppercase italic text-[#F4E8D8] leading-tight">
-              Ready to create
-            </h2>
-          </LineReveal>
-          <LineReveal delay={0.15}>
-            <h2 className="text-3xl sm:text-5xl md:text-7xl font-black uppercase italic text-[#C14F3A] leading-tight">
-              something raw?
-            </h2>
-          </LineReveal>
-
-          <motion.p
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            transition={{ delay: 0.5, duration: 0.8 }}
-            viewport={{ once: true }}
-            className="text-[#9CAF88] text-sm sm:text-base max-w-xl mx-auto mt-8 mb-10"
-          >
-            Let's collaborate on your next project. From concept to final cut, I bring analog soul to every frame.
-          </motion.p>
-
-          <MagneticWrap strength={0.25}>
-            <Link to="/contact" data-cursor="Let's Talk">
-              <motion.button
-                whileHover={{ scale: 1.06 }}
-                whileTap={{ scale: 0.94 }}
-                className="btn-grunge bg-transparent text-[#F4E8D8] border-[#F4E8D8] hover:bg-[#F4E8D8] group"
-              >
-                <span className="relative z-10 group-hover:text-[#1A1A1A] flex items-center gap-2">
-                  Start a Conversation
-                  <ArrowRight size={16} className="transition-transform group-hover:translate-x-2" />
-                </span>
-              </motion.button>
-            </Link>
-          </MagneticWrap>
-        </motion.div>
-      </section>
 
       <ShowreelModal isOpen={showreel} onClose={() => setShowreel(false)} />
     </div>
