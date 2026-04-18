@@ -1,0 +1,34 @@
+{
+  "mcp": {
+    "figma": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "figma"
+      ],
+      "enabled": true,
+      "environment": {}
+    },
+    "github": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "github"
+      ],
+      "enabled": true,
+      "environment": {}
+    },
+    "21st-dev": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "21st-dev"
+      ],
+      "enabled": true,
+      "environment": {}
+    }
+  }
+}
