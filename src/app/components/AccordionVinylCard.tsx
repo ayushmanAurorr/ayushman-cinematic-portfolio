@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import { motion, useMotionValue, useSpring } from "motion/react";
 import { Link } from "react-router";
 import { useState } from "react";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
@@ -24,81 +24,116 @@ export function AccordionVinylCard({
   const { playHover, playClick } = useSound();
   const [isHovered, setIsHovered] = useState(false);
 
+  // Mouse-driven parallax within the card
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const imgX = useSpring(mouseX, { damping: 40, stiffness: 120 });
+  const imgY = useSpring(mouseY, { damping: 40, stiffness: 120 });
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width - 0.5) * -12;
+    const y = ((e.clientY - rect.top) / rect.height - 0.5) * -12;
+    mouseX.set(x);
+    mouseY.set(y);
+  };
+
+  const handleMouseLeave = () => {
+    setIsHovered(false);
+    mouseX.set(0);
+    mouseY.set(0);
+  };
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
+      initial={{ opacity: 0, y: 50 }}
       animate={isInView ? { opacity: 1, y: 0 } : {}}
       transition={{
-        duration: 0.8,
-        delay: index * 0.1,
+        duration: 0.9,
+        delay: index * 0.12,
         ease: [0.215, 0.61, 0.355, 1],
       }}
-      className="relative flex-1 group transition-all duration-700 ease-[cubic-bezier(0.215,0.61,0.355,1)] hover:flex-[2.5]"
-      onMouseEnter={() => {
-        setIsHovered(true);
-        playHover();
-      }}
-      onMouseLeave={() => setIsHovered(false)}
+      className="mubi-card-wrapper"
     >
       <Link
         to={`/work/${project.id}`}
         data-cursor="Play"
         onClick={playClick}
-        className="block w-full h-[50vh] sm:h-[60vh] md:h-[70vh] relative cursor-pointer"
+        className="block w-full"
       >
-        {/* Vinyl Disk Sliding Out */}
-        <div className="absolute inset-y-0 right-0 w-full flex items-center justify-end overflow-hidden z-0 pointer-events-none pr-[5%]">
-            <motion.div 
-               animate={{ 
-                 x: isHovered ? "45%" : "0%", 
-                 rotate: isHovered ? 180 : 0 
-               }}
-               transition={{ type: "spring", damping: 20, stiffness: 100 }}
-               className="h-[80%] aspect-square rounded-full border-4 border-[#1A1A1A] bg-[#0A0A0A] shadow-2xl flex items-center justify-center relative overflow-hidden"
-            >
-                {/* Grooves */}
-                <div className="absolute inset-2 rounded-full border border-white/5"></div>
-                <div className="absolute inset-6 rounded-full border border-white/5"></div>
-                <div className="absolute inset-10 rounded-full border border-white/5"></div>
-                <div className="absolute inset-16 rounded-full border border-white/5"></div>
-                {/* Vinyl Center Label */}
-                <div 
-                   className="w-[35%] h-[35%] rounded-full shadow-inner flex items-center justify-center relative"
-                   style={{ backgroundColor: "var(--pastel-pink, #f4b4b4)" }}
-                >
-                   <span className="text-[6px] uppercase tracking-widest font-mono text-black font-bold whitespace-nowrap -rotate-45 block transform w-full text-center">
-                     {project.title.substring(0, 10)}
-                   </span>
-                   {/* Center Hole */}
-                   <div className="w-3 h-3 rounded-full bg-[#0A0A0A] absolute inset-auto m-auto"></div>
-                </div>
-            </motion.div>
-        </div>
+        <div
+          className="mubi-card"
+          onMouseEnter={() => {
+            setIsHovered(true);
+            playHover();
+          }}
+          onMouseLeave={handleMouseLeave}
+          onMouseMove={handleMouseMove}
+        >
+          {/* Image with zoom + subtle parallax */}
+          <motion.div
+            className="mubi-card__img-wrap"
+            animate={{ scale: isHovered ? 1.08 : 1 }}
+            style={{ x: imgX, y: imgY }}
+            transition={{ duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94] }}
+          >
+            <ImageWithFallback
+              src={project.image}
+              alt={project.title}
+              className="mubi-card__img"
+            />
+          </motion.div>
 
-        {/* MUBI Boxy Foreground Sleeve */}
-        <div className="absolute inset-0 bg-[#111] overflow-hidden shadow-xl z-10 border border-white/5">
-          <ImageWithFallback
-            src={project.image}
-            alt={project.title}
-            className="w-full h-full object-cover transition-all duration-700 brightness-75 group-hover:brightness-100"
-          />
-          
-          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent pointer-events-none" />
-          
-          {/* Typography Bottom Left anchored */}
-          <div className="absolute bottom-6 left-6 text-white text-left z-20 w-[calc(100%-3rem)] flex flex-col gap-1">
-             <motion.h3 
-               className="font-['Oswald'] font-bold text-2xl sm:text-3xl md:text-5xl uppercase tracking-tighter leading-none"
-             >
-               {project.title}
-             </motion.h3>
-             <motion.p 
-               animate={{ opacity: isHovered ? 1 : 0, y: isHovered ? 0 : 10 }}
-               transition={{ duration: 0.4 }}
-               className="text-[#9CAF88] font-mono text-[10px] sm:text-xs tracking-[0.2em] uppercase mt-2 font-bold max-w-full overflow-hidden whitespace-nowrap text-ellipsis"
-             >
-               {project.roles} • {project.year}
-             </motion.p>
+          {/* Gradient overlay */}
+          <div className="mubi-card__gradient" />
+
+          {/* Play icon on hover */}
+          <motion.div
+            className="mubi-card__play"
+            initial={false}
+            animate={{
+              opacity: isHovered ? 1 : 0,
+              scale: isHovered ? 1 : 0.7,
+            }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+          >
+            <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+              <circle cx="28" cy="28" r="27" stroke="rgba(255,255,255,0.85)" strokeWidth="2" />
+              <polygon points="22,17 42,28 22,39" fill="rgba(255,255,255,0.9)" />
+            </svg>
+          </motion.div>
+
+          {/* Bottom text overlay */}
+          <div className="mubi-card__content">
+            {/* Index number */}
+            <motion.span
+              className="mubi-card__index"
+              animate={{ opacity: isHovered ? 1 : 0.5, y: isHovered ? 0 : 4 }}
+              transition={{ duration: 0.4 }}
+            >
+              {String(index + 1).padStart(2, "0")}
+            </motion.span>
+
+            <motion.h3
+              className="mubi-card__title"
+              animate={{ y: isHovered ? -4 : 0 }}
+              transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
+            >
+              {project.title}
+            </motion.h3>
+
+            <div className="mubi-card__meta">
+              <span>{project.roles}</span>
+              <span className="mubi-card__dot">·</span>
+              <span>{project.year}</span>
+            </div>
+
+            {/* Animated underline */}
+            <motion.div
+              className="mubi-card__line"
+              animate={{ scaleX: isHovered ? 1 : 0 }}
+              transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
+            />
           </div>
         </div>
       </Link>

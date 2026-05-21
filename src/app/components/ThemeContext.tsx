@@ -1,6 +1,6 @@
-import { createContext, useContext, useState, useCallback, useEffect } from "react";
+import { createContext, useContext, useState, useEffect } from "react";
 
-type Theme = "daylight" | "darkroom";
+type Theme = "renaissance";
 
 interface ThemeContextType {
   theme: Theme;
@@ -20,35 +20,21 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | null>(null);
 
 const themes = {
-  daylight: {
-    bg: "#0A0A0A",
-    bgAlt: "#111111",
-    text: "#F4E8D8",
-    textMuted: "#7A8B6E",
-    accent: "#C14F3A",
-    accentAlt: "#E0A458",
-    surface: "#161616",
-    border: "#252525",
-  },
-  darkroom: {
-    bg: "#0A0A0A",
-    bgAlt: "#111111",
-    text: "#F4E8D8",
-    textMuted: "#7A8B6E",
-    accent: "#C14F3A",
-    accentAlt: "#E0A458",
-    surface: "#161616",
-    border: "#252525",
+  renaissance: {
+    bg: "#0B0B0B",
+    bgAlt: "#D9D9C3",
+    text: "#F5F0E8",
+    textMuted: "#8A8A7A",
+    accent: "#7B68EE",
+    accentAlt: "#C5A55A",
+    surface: "rgba(255,255,255,0.04)",
+    border: "rgba(255,255,255,0.08)",
   },
 };
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("darkroom");
-
-  const toggleTheme = useCallback(() => {
-    // no-op: permanently dark
-  }, []);
-
+  const [theme] = useState<Theme>("renaissance");
+  const toggleTheme = () => {};
   const colors = themes[theme];
 
   useEffect(() => {

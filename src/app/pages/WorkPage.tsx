@@ -1,318 +1,311 @@
-import { motion, AnimatePresence, useMotionValue, useSpring } from "motion/react";
+import { motion, useMotionValue, useSpring, useInView } from "motion/react";
 import { Link } from "react-router";
-import { Play, ArrowUpRight } from "lucide-react";
-import { useState, useRef } from "react";
+import { useRef, useState, useCallback } from "react";
 import { ImageWithFallback } from "../components/figma/ImageWithFallback";
-import { useTheme } from "../components/ThemeContext";
-import { useSound } from "../components/SoundEngine";
-import { LineReveal, MagneticWrap, CharReveal } from "../components/TextReveal";
-import { TiltCard } from "../components/TiltCard";
 
-export function WorkPage() {
-  const { theme, colors } = useTheme();
-  const { playHover, playClick } = useSound();
-  const [activeFilter, setActiveFilter] = useState("All");
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
-  // Cursor-follow image for list view
-  const imageX = useMotionValue(0);
-  const imageY = useMotionValue(0);
-  const springX = useSpring(imageX, { damping: 20, stiffness: 150, mass: 0.5 });
-  const springY = useSpring(imageY, { damping: 20, stiffness: 150, mass: 0.5 });
-  const containerRef = useRef<HTMLDivElement>(null);
+// ---- 375.studio-style project card with "DISCOVER" cursor ----
+function StudioCard({ project, index }: { project: typeof projects[number]; index: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-80px" });
+  const [isHovered, setIsHovered] = useState(false);
 
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    imageX.set(e.clientX - rect.left);
-    imageY.set(e.clientY - rect.top);
-  };
+  // Mouse tracking for the "DISCOVER" badge
+  const cursorX = useMotionValue(0);
+  const cursorY = useMotionValue(0);
+  const springX = useSpring(cursorX, { damping: 25, stiffness: 200, mass: 0.5 });
+  const springY = useSpring(cursorY, { damping: 25, stiffness: 200, mass: 0.5 });
 
-  const filters = ["All", "Music Videos", "Short Films", "Commercials", "Documentaries"];
+  const handleMouse = useCallback((e: React.MouseEvent) => {
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    cursorX.set(e.clientX - rect.left);
+    cursorY.set(e.clientY - rect.top);
+  }, [cursorX, cursorY]);
 
-  const projects = [
-    { id: "neon-nights", title: "Neon Nights", category: "Music Videos", year: "2025", image: "https://images.unsplash.com/photo-1763889167677-5627a7b6182c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxyZXRybyUyMGNvbmNlcnQlMjBzdGFnZSUyMGxpZ2h0c3xlbnwxfHx8fDE3NzYxODY2MzB8MA&ixlib=rb-4.1.0&q=80&w=1080", color: "#C14F3A" },
-    { id: "analog-dreams", title: "Analog Dreams", category: "Short Films", year: "2024", image: "https://images.unsplash.com/photo-1603735212899-7c10a2bcc3db?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxhbmFsb2clMjBmaWxtJTIwZ3JhaW4lMjB0ZXh0dXJlfGVufDF8fHx8MTc3NjE4NjYzMXww&ixlib=rb-4.1.0&q=80&w=1080", color: "#E0A458" },
-    { id: "underground", title: "Underground", category: "Documentaries", year: "2024", image: "https://images.unsplash.com/photo-1598387181032-a3103a2db5b3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxncnVuZ2UlMjByb2NrJTIwYmFuZCUyMHBlcmZvcm1hbmNlfGVufDF8fHx8MTc3NjE4NjYzMXww&ixlib=rb-4.1.0&q=80&w=1080", color: "#9CAF88" },
-    { id: "cinema-verite", title: "Cinema Verite", category: "Commercials", year: "2025", image: "https://images.unsplash.com/photo-1679411156707-9e97efa60381?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjaW5lbWF0aWMlMjBmaWxtJTIwY2FtZXJhJTIwdmludGFnZXxlbnwxfHx8fDE3NzYxODY2MzB8MA&ixlib=rb-4.1.0&q=80&w=1080", color: "#8B5D79" },
-    { id: "rebel-youth", title: "Rebel Youth", category: "Short Films", year: "2024", image: "https://images.unsplash.com/photo-1770344238300-1929f7895369?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx2aW50YWdlJTIwc2thdGVib2FyZCUyMGN1bHR1cmV8ZW58MXx8fHwxNzc2MTg2NjgyfDA&ixlib=rb-4.1.0&q=80&w=1080", color: "#5C8A8A" },
-    { id: "festival-souls", title: "Festival Souls", category: "Music Videos", year: "2023", image: "https://images.unsplash.com/photo-1719734622048-dc5a15197437?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxyZXRybyUyMG11c2ljJTIwZmVzdGl2YWwlMjBjcm93ZHxlbnwxfHx8fDE3NzYxODY2ODJ8MA&ixlib=rb-4.1.0&q=80&w=1080", color: "#D67B7B" },
-    { id: "urban-canvas", title: "Urban Canvas", category: "Documentaries", year: "2023", image: "https://images.unsplash.com/photo-1695221605217-171ebd060159?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx1cmJhbiUyMGdyYWZmaXRpJTIwc3RyZWV0JTIwYXJ0fGVufDF8fHx8MTc3NjE4NjY4M3ww&ixlib=rb-4.1.0&q=80&w=1080", color: "#E0A458" },
-    { id: "portraits-time", title: "Portraits in Time", category: "Commercials", year: "2024", image: "https://images.unsplash.com/photo-1719691427878-a57884633f73?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxhbmFsb2clMjBwaG90b2dyYXBoeSUyMHBvcnRyYWl0fGVufDF8fHx8MTc3NjE4NjY4M3ww&ixlib=rb-4.1.0&q=80&w=1080", color: "#A4B5C4" },
-  ];
-
-  const filteredProjects = activeFilter === "All" ? projects : projects.filter(p => p.category === activeFilter);
-  const hoveredProject = projects.find(p => p.id === hoveredId);
+  // Split roles string into individual chips
+  const roleChips = project.roles ? project.roles.split(/[·\-,]/).map((r: string) => r.trim()).filter(Boolean) : [];
 
   return (
-    <div className="min-h-screen pt-24 sm:pt-32 pb-12 sm:pb-20 px-4 sm:px-6">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.215, 0.61, 0.355, 1] }}
-          className="mb-10 sm:mb-16"
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 80 }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 1, delay: index * 0.1, ease: [0.16, 1, 0.3, 1] }}
+    >
+      <Link to={`/work/${project.id}`}>
+        <div
+          className="relative overflow-hidden group"
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          onMouseMove={handleMouse}
+          style={{ cursor: "none" }}
         >
-          <motion.span
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.2 }}
-            className="text-xs font-mono uppercase tracking-[0.3em] mb-3 block"
-            style={{ color: colors.accent }}
-          >
-            02 / Portfolio
-          </motion.span>
-          <LineReveal>
-            <h1 className="text-4xl sm:text-5xl md:text-7xl font-black uppercase italic text-grunge mb-4" style={{ color: colors.text }}>
-              Selected <span style={{ color: colors.accent }}>Works</span>
-            </h1>
-          </LineReveal>
-          <motion.div
-            initial={{ scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ duration: 1, delay: 0.3, ease: [0.215, 0.61, 0.355, 1] }}
-            className="h-[2px] bg-[#E0A458] w-32 sm:w-48 mb-5 sm:mb-6 origin-left"
-          />
-          <p className="text-sm sm:text-lg max-w-2xl" style={{ color: colors.textMuted }}>
-            A collection of visual stories spanning music videos, films, and commercial work
-          </p>
-        </motion.div>
-
-        {/* Filters + View Toggle */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-          className="mb-10 sm:mb-16 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
-        >
-          <div className="flex gap-2 sm:gap-3 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-hide">
-            {filters.map((filter) => (
-              <MagneticWrap key={filter} strength={0.2}>
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => { setActiveFilter(filter); playClick(); }}
-                  className={`px-4 sm:px-6 py-2 border-2 uppercase text-xs sm:text-sm tracking-wider transition-all whitespace-nowrap flex-shrink-0 ${
-                    activeFilter === filter
-                      ? "bg-[#C14F3A] text-[#F4E8D8] border-[#C14F3A]"
-                      : "bg-transparent text-[#F4E8D8] border-[#252525] hover:border-[#C14F3A]"
-                  }`}
-                  style={{ color: activeFilter !== filter ? colors.text : undefined }}
-                >
-                  {filter}
-                </motion.button>
-              </MagneticWrap>
-            ))}
-          </div>
-
-          {/* View mode toggle */}
-          <div className="hidden md:flex items-center gap-2">
-            <motion.button
-              whileTap={{ scale: 0.9 }}
-              onClick={() => setViewMode("grid")}
-              className={`p-2 border transition-colors ${viewMode === "grid" ? "border-[#C14F3A] bg-[#C14F3A]/10" : "border-transparent"}`}
-            >
-              <div className="grid grid-cols-2 gap-0.5 w-4 h-4">
-                {[0,1,2,3].map(i => (
-                  <div key={i} className="rounded-[1px]" style={{ backgroundColor: viewMode === "grid" ? colors.accent : colors.textMuted, opacity: viewMode === "grid" ? 1 : 0.4 }} />
-                ))}
-              </div>
-            </motion.button>
-            <motion.button
-              whileTap={{ scale: 0.9 }}
-              onClick={() => setViewMode("list")}
-              className={`p-2 border transition-colors ${viewMode === "list" ? "border-[#C14F3A] bg-[#C14F3A]/10" : "border-transparent"}`}
-            >
-              <div className="flex flex-col gap-1 w-4 h-4 justify-center">
-                {[0,1,2].map(i => (
-                  <div key={i} className="h-[2px] rounded" style={{ backgroundColor: viewMode === "list" ? colors.accent : colors.textMuted, opacity: viewMode === "list" ? 1 : 0.4 }} />
-                ))}
-              </div>
-            </motion.button>
-          </div>
-        </motion.div>
-
-        {/* GRID VIEW */}
-        <AnimatePresence mode="wait">
-          {viewMode === "grid" ? (
+          {/* Image */}
+          <div className="relative aspect-[16/10] overflow-hidden">
             <motion.div
-              key="grid"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.4 }}
-              layout
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-7"
+              animate={{ scale: isHovered ? 1.04 : 1 }}
+              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute inset-0"
             >
-              <AnimatePresence mode="popLayout">
-                {filteredProjects.map((project, index) => (
-                  <motion.div
-                    key={project.id}
-                    layout
-                    initial={{ opacity: 0, y: 60 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.6, delay: index * 0.06, ease: [0.215, 0.61, 0.355, 1] }}
-                    onHoverStart={() => { setHoveredId(project.id); playHover(); }}
-                    onHoverEnd={() => setHoveredId(null)}
-                  >
-                    <Link to={`/work/${project.id}`} data-cursor="View">
-                      <TiltCard
-                        tiltStrength={7}
-                        scaleOnHover={1.02}
-                        className="aspect-[4/5] group relative overflow-hidden border-2"
-                        style={{
-                          borderColor: theme === "darkroom" ? "#333" : "#2A2A2A",
-                          opacity: hoveredId && hoveredId !== project.id ? 0.35 : 1,
-                          transition: "opacity 0.5s cubic-bezier(0.215, 0.61, 0.355, 1)",
-                        }}
-                      >
-                        <motion.div
-                          initial={{ clipPath: "inset(100% 0 0 0)" }}
-                          whileInView={{ clipPath: "inset(0% 0 0 0)" }}
-                          viewport={{ once: true }}
-                          transition={{ duration: 1.2, delay: index * 0.05, ease: [0.215, 0.61, 0.355, 1] }}
-                          className="absolute inset-0"
-                        >
-                          <ImageWithFallback
-                            src={project.image}
-                            alt={project.title}
-                            className="w-full h-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(0.215,0.61,0.355,1)] group-hover:scale-[1.1]"
-                          />
-                        </motion.div>
-
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#0D0D0D] via-transparent to-transparent opacity-60 group-hover:opacity-85 transition-opacity duration-700" />
-
-                        <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-6 text-[#F4E8D8]">
-                          <div className="flex items-center gap-2 mb-2">
-                            <div style={{ backgroundColor: project.color }} className="h-[2px] w-8 transition-all duration-700 ease-[cubic-bezier(0.215,0.61,0.355,1)] group-hover:w-16" />
-                            <span className="text-[10px] font-mono uppercase tracking-wider opacity-40">{project.year}</span>
-                          </div>
-                          <h3 className="text-lg sm:text-xl font-black uppercase italic mb-1 transition-transform duration-500 translate-y-1 group-hover:translate-y-0">
-                            {project.title}
-                          </h3>
-                          <div className="overflow-hidden h-0 group-hover:h-5 transition-all duration-500">
-                            <p className="text-[#E0A458] uppercase tracking-wider text-xs flex items-center gap-1">
-                              {project.category}
-                              <ArrowUpRight size={10} />
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-14 border border-[#F4E8D8]/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500 scale-50 group-hover:scale-100">
-                          <Play className="text-[#F4E8D8] ml-0.5" fill="#F4E8D8" size={16} />
-                        </div>
-                      </TiltCard>
-                    </Link>
-                  </motion.div>
-                ))}
-              </AnimatePresence>
+              <ImageWithFallback
+                src={project.image}
+                alt={project.title}
+                className="w-full h-full object-cover"
+              />
             </motion.div>
-          ) : (
-            /* LIST VIEW — oryzo signature hover-image-follow */
+
+            {/* Persistent deep gradient — darkens more on hover */}
             <motion.div
-              key="list"
-              ref={containerRef}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.4 }}
-              className="relative"
-              onMouseMove={handleMouseMove}
-            >
-              {/* Floating image that follows cursor */}
-              <AnimatePresence>
-                {hoveredProject && (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.8 }}
-                    transition={{ type: "spring", damping: 20, stiffness: 200 }}
-                    className="absolute z-30 pointer-events-none w-[280px] sm:w-[350px] aspect-[4/3] overflow-hidden border-2 border-[#C14F3A]/30"
+              className="absolute inset-0"
+              animate={{
+                background: isHovered
+                  ? "linear-gradient(to top, rgba(0,0,0,0.94) 0%, rgba(0,0,0,0.55) 55%, rgba(0,0,0,0.1) 100%)"
+                  : "linear-gradient(to top, rgba(0,0,0,0.86) 0%, rgba(0,0,0,0.40) 55%, rgba(0,0,0,0.05) 100%)",
+              }}
+              transition={{ duration: 0.5 }}
+            />
+
+            {/* ── TOP LEFT: category + year tag ── */}
+            <div className="absolute top-0 left-0 p-5 flex items-center gap-2">
+              <span
+                className="font-mono uppercase tracking-[0.35em] select-none"
+                style={{ fontSize: "0.6rem", color: "rgba(212,168,67,0.75)", fontWeight: 700 }}
+              >
+                {project.category}
+              </span>
+              <span style={{ color: "rgba(212,168,67,0.35)", fontSize: "0.6rem" }}>·</span>
+              <span
+                className="font-mono select-none"
+                style={{ fontSize: "0.6rem", color: "rgba(212,168,67,0.5)" }}
+              >
+                {project.year}
+              </span>
+            </div>
+
+            {/* ── BOTTOM: title + roles info bar ── always visible ── */}
+            <div className="absolute bottom-0 left-0 right-0 px-7 sm:px-9 lg:px-10 pb-8">
+
+              {/* Role chips — ALWAYS VISIBLE, brighten on hover */}
+              <div className="flex flex-wrap gap-[6px] mb-4">
+                {roleChips.map((role: string) => (
+                  <motion.span
+                    key={role}
+                    animate={{
+                      backgroundColor: isHovered ? "#D4A843" : "rgba(10,10,8,0.9)",
+                      color: isHovered ? "#0a0a08" : "#D4A843",
+                      boxShadow: isHovered ? "3px 3px 0px rgba(0,0,0,0.9)" : "2px 2px 0px rgba(0,0,0,0.5)",
+                    }}
+                    transition={{ duration: 0.2 }}
+                    className="font-sans font-bold uppercase select-none px-3 py-1 border-2 border-[#D4A843]"
                     style={{
-                      x: springX,
-                      y: springY,
-                      marginLeft: -175,
-                      marginTop: -120,
+                      fontSize: "0.85rem",
+                      letterSpacing: "0.1em",
                     }}
                   >
-                    <ImageWithFallback
-                      src={hoveredProject.image}
-                      alt={hoveredProject.title}
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 scanlines pointer-events-none opacity-40" />
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                    {role}
+                  </motion.span>
+                ))}
+              </div>
 
-              {/* List items */}
-              {filteredProjects.map((project, index) => (
-                <motion.div
-                  key={project.id}
-                  initial={{ opacity: 0, x: -30 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.6, delay: index * 0.06, ease: [0.215, 0.61, 0.355, 1] }}
-                >
-                  <Link
-                    to={`/work/${project.id}`}
-                    data-cursor="View"
-                    onMouseEnter={() => { setHoveredId(project.id); playHover(); }}
-                    onMouseLeave={() => setHoveredId(null)}
-                  >
-                    <motion.div
-                      className={`py-6 sm:py-8 border-b transition-all duration-500 group border-[#1F1F1F]`}
-                      style={{
-                        opacity: hoveredId && hoveredId !== project.id ? 0.3 : 1,
-                        transition: "opacity 0.4s cubic-bezier(0.215, 0.61, 0.355, 1)",
-                      }}
-                      whileHover={{ x: 12 }}
-                      transition={{ type: "spring", damping: 20, stiffness: 200 }}
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-4 sm:gap-8">
-                          <span className="text-[#C14F3A]/30 text-sm font-mono w-8 group-hover:text-[#C14F3A] transition-colors duration-500">
-                            {String(index + 1).padStart(2, "0")}
-                          </span>
-                          <div>
-                            <h3
-                              className="text-2xl sm:text-3xl md:text-5xl font-black uppercase italic group-hover:text-[#C14F3A] transition-colors duration-500"
-                              style={{ color: colors.text }}
-                            >
-                              {project.title}
-                            </h3>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-4 sm:gap-8">
-                          <span className="hidden sm:block text-xs uppercase tracking-wider" style={{ color: colors.textMuted }}>
-                            {project.category}
-                          </span>
-                          <span className="text-xs font-mono" style={{ color: colors.textMuted }}>
-                            {project.year}
-                          </span>
-                          <motion.div
-                            className="w-8 h-8 border border-current rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                            animate={hoveredId === project.id ? { rotate: 45 } : { rotate: 0 }}
-                          >
-                            <ArrowUpRight size={14} style={{ color: colors.text }} />
-                          </motion.div>
-                        </div>
+              {/* Project title — dynamic typography sizes */}
+              <motion.h3
+                animate={{ y: isHovered ? -3 : 0 }}
+                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                className="font-sans font-black uppercase select-none flex items-end gap-2 sm:gap-3"
+                style={{
+                  color: "#E8BC3A",
+                  textShadow:
+                    "4px 4px 0px rgba(60,35,0,0.95), 0px 0px 40px rgba(212,168,67,0.35), 0px 0px 80px rgba(212,168,67,0.12)",
+                  WebkitTextStroke: "1px rgba(212,168,67,0.2)",
+                  lineHeight: 0.88,
+                }}
+              >
+                {(() => {
+                  const words = project.title.split(" ");
+                  if (words.length === 1) {
+                    return <span style={{ fontSize: "clamp(2.4rem, 5.5vw, 4.5rem)", letterSpacing: "-0.05em" }}>{project.title}</span>;
+                  }
+                  if (words.length === 2) {
+                    return (
+                      <>
+                        <span style={{ fontSize: "clamp(1.4rem, 3vw, 2.2rem)", letterSpacing: "-0.02em", paddingBottom: "0.15em" }}>{words[0]}</span>
+                        <span style={{ fontSize: "clamp(2.4rem, 5.5vw, 4.5rem)", letterSpacing: "-0.05em" }}>{words[1]}</span>
+                      </>
+                    );
+                  }
+                  const firstWord = words[0];
+                  const middle = words.slice(1, -1).join(" ");
+                  const lastWord = words[words.length - 1];
+                  return (
+                    <>
+                      <div className="flex flex-col justify-end leading-[0.85] pb-[0.05em]">
+                        <span style={{ fontSize: "clamp(1rem, 2vw, 1.5rem)", letterSpacing: "-0.02em" }}>{firstWord}</span>
+                        <span style={{ fontSize: "clamp(1.2rem, 2.5vw, 1.8rem)", letterSpacing: "-0.02em" }}>{middle}</span>
                       </div>
-                    </motion.div>
-                  </Link>
-                </motion.div>
-              ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
+                      <span style={{ fontSize: "clamp(2.4rem, 5.5vw, 4.5rem)", letterSpacing: "-0.05em" }}>{lastWord}</span>
+                    </>
+                  );
+                })()}
+              </motion.h3>
 
-        {filteredProjects.length === 0 && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-20">
-            <p className="text-xl" style={{ color: colors.text }}>No projects found in this category.</p>
-          </motion.div>
-        )}
+              {/* Amber rule — always at base width, expands on hover */}
+              <motion.div
+                className="mt-4 h-[2px]"
+                animate={{ width: isHovered ? "100%" : "3rem", opacity: isHovered ? 0.85 : 0.45 }}
+                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                style={{ background: "linear-gradient(to right, #D4A843, #E8BC3A)" }}
+              />
+            </div>
+
+            {/* "DISCOVER" circular cursor badge — amber-gold theme */}
+            <motion.div
+              className="absolute z-20 pointer-events-none"
+              style={{
+                x: springX,
+                y: springY,
+                marginLeft: -40,
+                marginTop: -40,
+              }}
+              animate={{
+                opacity: isHovered ? 1 : 0,
+                scale: isHovered ? 1 : 0.5,
+              }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <div
+                className="w-20 h-20 rounded-full flex items-center justify-center relative"
+                style={{ background: "linear-gradient(135deg, #D4A843, #7a5c10)" }}
+              >
+                <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full animate-spin" style={{ animationDuration: "8s" }}>
+                  <defs>
+                    <path id={`wdc-${project.id}`} d="M 50,50 m -35,0 a 35,35 0 1,1 70,0 a 35,35 0 1,1 -70,0" />
+                  </defs>
+                  <text style={{ fontSize: "11px", fontWeight: 700, letterSpacing: "0.15em" }}>
+                    <textPath href={`#wdc-${project.id}`} fill="#000">
+                      DISCOVER · DISCOVER · DISCOVER ·{" "}
+                    </textPath>
+                  </text>
+                </svg>
+              </div>
+            </motion.div>
+          </div>
+
+          {/* Thin amber separator between cards */}
+          <div className="h-px" style={{ background: "rgba(212,168,67,0.08)" }} />
+        </div>
+      </Link>
+    </motion.div>
+  );
+}
+
+// ---- Project data ----
+const projects = [
+  { id: "neon-nights", title: "Neon Nights", category: "Music Video", year: "2025", roles: "DOP · Colorist", image: "https://images.unsplash.com/photo-1763889167677-5627a7b6182c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxyZXRybyUyMGNvbmNlcnQlMjBzdGFnZSUyMGxpZ2h0c3xlbnwxfHx8fDE3NzYxODY2MzB8MA&ixlib=rb-4.1.0&q=80&w=1080" },
+  { id: "analog-dreams", title: "Analog Dreams", category: "Short Film", year: "2024", roles: "Director · Writer", image: "https://images.unsplash.com/photo-1603735212899-7c10a2bcc3db?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxhbmFsb2clMjBmaWxtJTIwZ3JhaW4lMjB0ZXh0dXJlfGVufDF8fHx8MTc3NjE4NjYzMXww&ixlib=rb-4.1.0&q=80&w=1080" },
+  { id: "underground", title: "Underground", category: "Documentary", year: "2024", roles: "Editor · Producer", image: "https://images.unsplash.com/photo-1598387181032-a3103a2db5b3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxncnVuZ2UlMjByb2NrJTIwYmFuZCUyMHBlcmZvcm1hbmNlfGVufDF8fHx8MTc3NjE4NjYzMXww&ixlib=rb-4.1.0&q=80&w=1080" },
+  { id: "cinema-verite", title: "Cinema Vérité", category: "Commercial", year: "2025", roles: "DOP · Editor", image: "https://images.unsplash.com/photo-1679411156707-9e97efa60381?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjaW5lbWF0aWMlMjBmaWxtJTIwY2FtZXJhJTIwdmludGFnZXxlbnwxfHx8fDE3NzYxODY2MzB8MA&ixlib=rb-4.1.0&q=80&w=1080" },
+  { id: "rebel-youth", title: "Rebel Youth", category: "Short Film", year: "2024", roles: "Director · DOP", image: "https://images.unsplash.com/photo-1770344238300-1929f7895369?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx2aW50YWdlJTIwc2thdGVib2FyZCUyMGN1bHR1cmV8ZW58MXx8fHwxNzc2MTg2NjgyfDA&ixlib=rb-4.1.0&q=80&w=1080" },
+  { id: "festival-souls", title: "Festival Souls", category: "Music Video", year: "2023", roles: "Editor · Colorist", image: "https://images.unsplash.com/photo-1719734622048-dc5a15197437?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxyZXRybyUyMG11c2ljJTIwZmVzdGl2YWwlMjBjcm93ZHxlbnwxfHx8fDE3NzYxODY2ODJ8MA&ixlib=rb-4.1.0&q=80&w=1080" },
+  { id: "urban-canvas", title: "Urban Canvas", category: "Documentary", year: "2023", roles: "Director · Editor", image: "https://images.unsplash.com/photo-1695221605217-171ebd060159?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx1cmJhbiUyMGdyYWZmaXRpJTIwc3RyZWV0JTIwYXJ0fGVufDF8fHx8MTc3NjE4NjY4M3ww&ixlib=rb-4.1.0&q=80&w=1080" },
+  { id: "portraits-time", title: "Portraits in Time", category: "Commercial", year: "2024", roles: "DOP", image: "https://images.unsplash.com/photo-1719691427878-a57884633f73?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxhbmFsb2clMjBwaG90b2dyYXBoeSUyMHBvcnRyYWl0fGVufDF8fHx8MTc3NjE4NjY4M3ww&ixlib=rb-4.1.0&q=80&w=1080" },
+];
+
+
+export function WorkPage() {
+
+  return (
+    <div className="min-h-screen" style={{ backgroundColor: "transparent" }}>
+      {/* SVG noise filter — used by grunge-work-panel */}
+      <svg width="0" height="0" style={{ position: "absolute" }}>
+        <filter id="grunge-noise">
+          <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch" />
+          <feColorMatrix type="saturate" values="0" />
+          <feBlend in="SourceGraphic" mode="multiply" />
+        </filter>
+      </svg>
+
+      {/* ═══ 375.studio-style split layout ═══ */}
+      <div className="flex flex-col lg:flex-row min-h-screen">
+        {/* LEFT — Sticky grunge movie-title panel */}
+        <div
+          className="lg:sticky lg:top-0 lg:h-screen lg:w-[45%] xl:w-[42%] flex flex-col justify-between relative overflow-hidden"
+          style={{ background: "#0a0a08" }}
+        >
+          {/* SVG Grain overlay */}
+          <div
+            className="absolute inset-0 pointer-events-none z-[1] opacity-[0.18]"
+            style={{ filter: "url(#grunge-noise)" }}
+          />
+
+          {/* Vertical film-reel divider — right edge */}
+          <div className="absolute right-0 top-0 bottom-0 w-px z-[3]"
+            style={{
+              background: "repeating-linear-gradient(to bottom, #D4A843 0px, #D4A843 18px, transparent 18px, transparent 28px)",
+              opacity: 0.55,
+            }}
+          />
+
+          {/* Content */}
+          <div className="relative z-[2] flex flex-col justify-between h-full px-8 sm:px-12 lg:px-14 xl:px-16 pt-28 pb-14 sm:pt-32 sm:pb-18 lg:pt-28 lg:pb-20">
+
+            {/* Top block — label + WORK */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {/* Small retro caps label */}
+              <div className="flex items-center gap-3 mb-4">
+                <span
+                  className="font-mono uppercase tracking-[0.4em] select-none"
+                  style={{
+                    fontSize: "0.6rem",
+                    color: "#D4A843",
+                    opacity: 0.7,
+                    letterSpacing: "0.45em",
+                  }}
+                >
+                  Selected
+                </span>
+                <div className="flex-1 h-px" style={{ background: "rgba(212,168,67,0.25)" }} />
+              </div>
+
+              {/* Giant "WORK" — retro bold */}
+              <h1
+                className="font-sans font-black uppercase select-none mt-2"
+                style={{
+                  fontSize: "clamp(4.5rem, 10vw, 8.5rem)",
+                  lineHeight: 0.85,
+                  letterSpacing: "-0.04em",
+                  color: "#D4A843",
+                  textShadow:
+                    "5px 5px 0px #7a5c10, 8px 8px 0px rgba(0,0,0,0.8), 0 0 60px rgba(212,168,67,0.25)",
+                  WebkitTextStroke: "1px rgba(212,168,67,0.4)",
+                  transform: "rotate(-1deg)",
+                  display: "inline-block",
+                }}
+              >
+                WORK
+              </h1>
+
+              {/* Decorative horizontal rule under heading */}
+              <div className="mt-6 flex gap-2 items-center mb-10">
+                <div className="h-[4px] w-20" style={{ background: "#D4A843", opacity: 0.8 }} />
+                <div className="h-[4px] w-4" style={{ background: "#D4A843", opacity: 0.4 }} />
+                <div className="h-[4px] w-2" style={{ background: "#D4A843", opacity: 0.2 }} />
+              </div>
+            </motion.div>
+
+
+          </div>
+        </div>
+
+        {/* RIGHT — Scrolling project cards */}
+        <div className="lg:w-[55%] xl:w-[58%] flex flex-col">
+          {projects.map((project, index) => (
+            <StudioCard key={project.id} project={project} index={index} />
+          ))}
+        </div>
       </div>
     </div>
   );

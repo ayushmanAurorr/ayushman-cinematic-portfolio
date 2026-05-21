@@ -2,19 +2,15 @@ import { motion } from "motion/react";
 import { Mail, MapPin, Phone, Send, Instagram, Twitter, Video, ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { useTheme } from "../components/ThemeContext";
-import { useSound } from "../components/SoundEngine";
-import { LineReveal, MagneticWrap, TextRevealByWord } from "../components/TextReveal";
 
 export function ContactPage() {
-  const { theme, colors } = useTheme();
-  const { playClick, playHover } = useSound();
+  const { colors } = useTheme();
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [focusedField, setFocusedField] = useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    playClick();
     setIsSubmitted(true);
     setTimeout(() => {
       setIsSubmitted(false);
@@ -33,14 +29,14 @@ export function ContactPage() {
   ];
 
   const socialLinks = [
-    { icon: Instagram, label: "Instagram", handle: "@alexrivera.film", href: "https://instagram.com", color: "#C14F3A" },
-    { icon: Video, label: "Vimeo", handle: "alexrivera", href: "https://vimeo.com", color: "#5C8A8A" },
-    { icon: Twitter, label: "Twitter", handle: "@alexrivera", href: "https://twitter.com", color: "#E0A458" },
+    { icon: Instagram, label: "Instagram", handle: "@alexrivera.film", href: "https://instagram.com" },
+    { icon: Video, label: "Vimeo", handle: "alexrivera", href: "https://vimeo.com" },
+    { icon: Twitter, label: "Twitter", handle: "@alexrivera", href: "https://twitter.com" },
   ];
 
   return (
-    <div className="min-h-screen pt-24 sm:pt-32 pb-12 sm:pb-20 px-4 sm:px-6">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen pt-24 sm:pt-32 pb-12 sm:pb-20 px-5 sm:px-8">
+      <div className="max-w-[1280px] mx-auto">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 40 }}
@@ -48,35 +44,36 @@ export function ContactPage() {
           transition={{ duration: 0.8, ease: [0.215, 0.61, 0.355, 1] }}
           className="text-center mb-12 sm:mb-20"
         >
-          <LineReveal>
-            <h1 className="text-4xl sm:text-5xl md:text-7xl font-black uppercase italic text-grunge mb-4" style={{ color: colors.text }}>
-              Let's Create <span style={{ color: colors.accent }}>Together</span>
-            </h1>
-          </LineReveal>
+          <div className="flex items-center justify-center gap-3 mb-4">
+            <span className="font-mono text-[10px] tracking-[0.25em] text-[#C5A55A]/60 uppercase">V</span>
+            <div className="h-px w-8 bg-[#C5A55A]/30" />
+            <span className="font-mono text-[10px] tracking-[0.25em] text-[#8A8A7A] uppercase">Contact</span>
+          </div>
+          <h1 className="font-serif text-4xl sm:text-5xl md:text-7xl font-semibold italic mb-4" style={{ color: colors.text }}>
+            Let's Create <span className="text-gradient-gold">Together</span>
+          </h1>
           <motion.div
             initial={{ scaleX: 0 }}
             animate={{ scaleX: 1 }}
-            transition={{ duration: 1, delay: 0.4, ease: [0.215, 0.61, 0.355, 1] }}
-            className="h-[2px] bg-[#E0A458] w-32 sm:w-48 mx-auto mb-5 sm:mb-7 origin-left"
+            transition={{ duration: 1, delay: 0.4 }}
+            className="h-[1px] w-24 sm:w-32 mx-auto mb-5 origin-center"
+            style={{ background: "linear-gradient(90deg, transparent, #C5A55A, transparent)" }}
           />
-          <TextRevealByWord
-            text="Have a project in mind? Want to collaborate? Drop me a message and let's make something extraordinary."
-            className="text-sm sm:text-lg max-w-2xl mx-auto px-2"
-          />
+          <p className="font-sans text-sm sm:text-base max-w-2xl mx-auto text-[#8A8A7A] leading-relaxed">
+            Have a project in mind? Want to collaborate? Drop me a message and let's make something extraordinary.
+          </p>
         </motion.div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 sm:gap-16">
-          {/* Contact Form — minimal, large inputs */}
+          {/* Contact Form */}
           <motion.div
             initial={{ opacity: 0, x: -40 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.3, ease: [0.215, 0.61, 0.355, 1] }}
+            transition={{ duration: 0.8, delay: 0.3 }}
           >
-            <LineReveal delay={0.2}>
-              <h2 className="text-2xl sm:text-3xl font-black uppercase italic mb-8 sm:mb-10" style={{ color: colors.text }}>
-                Send a <span style={{ color: colors.accent }}>Message</span>
-              </h2>
-            </LineReveal>
+            <h2 className="font-serif text-2xl sm:text-3xl italic mb-8 sm:mb-10" style={{ color: colors.text }}>
+              Send a <span className="text-[#C5A55A]">Message</span>
+            </h2>
 
             <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
               {[
@@ -87,9 +84,9 @@ export function ContactPage() {
                   key={field.id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.4 + i * 0.1, ease: [0.215, 0.61, 0.355, 1] }}
+                  transition={{ delay: 0.4 + i * 0.1 }}
                 >
-                  <label htmlFor={field.id} className="block uppercase tracking-[0.15em] text-[10px] sm:text-xs mb-2" style={{ color: colors.textMuted }}>
+                  <label htmlFor={field.id} className="block font-mono text-[10px] tracking-[0.2em] uppercase mb-2 text-[#8A8A7A]">
                     {field.label}
                   </label>
                   <div className="relative">
@@ -102,16 +99,16 @@ export function ContactPage() {
                       onFocus={() => setFocusedField(field.id)}
                       onBlur={() => setFocusedField(null)}
                       required
-                      className={`w-full px-0 py-3 bg-transparent border-b-2 focus:outline-none transition-colors duration-500 text-sm sm:text-base text-[#F4E8D8] placeholder-[#333] border-[#1F1F1F] focus:border-[#C14F3A]`}
+                      className="w-full px-0 py-3 bg-transparent border-b border-white/[0.08] focus:outline-none transition-colors duration-500 font-sans text-sm sm:text-base placeholder-white/10"
                       style={{ color: colors.text }}
                       placeholder={field.placeholder}
                     />
                     <motion.div
-                      className="absolute bottom-0 left-0 h-[2px] bg-[#C14F3A]"
+                      className="absolute bottom-0 left-0 h-[1px]"
                       initial={{ scaleX: 0 }}
                       animate={{ scaleX: focusedField === field.id ? 1 : 0 }}
-                      transition={{ duration: 0.4, ease: [0.215, 0.61, 0.355, 1] }}
-                      style={{ transformOrigin: "left" }}
+                      transition={{ duration: 0.4 }}
+                      style={{ transformOrigin: "left", background: "linear-gradient(90deg, #7B68EE, #C5A55A)" }}
                     />
                   </div>
                 </motion.div>
@@ -120,9 +117,9 @@ export function ContactPage() {
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.6, ease: [0.215, 0.61, 0.355, 1] }}
+                transition={{ delay: 0.6 }}
               >
-                <label htmlFor="message" className="block uppercase tracking-[0.15em] text-[10px] sm:text-xs mb-2" style={{ color: colors.textMuted }}>
+                <label htmlFor="message" className="block font-mono text-[10px] tracking-[0.2em] uppercase mb-2 text-[#8A8A7A]">
                   Your Message
                 </label>
                 <div className="relative">
@@ -135,49 +132,47 @@ export function ContactPage() {
                     onBlur={() => setFocusedField(null)}
                     required
                     rows={4}
-                    className={`w-full px-0 py-3 bg-transparent border-b-2 focus:outline-none transition-colors duration-500 resize-none text-sm sm:text-base text-[#F4E8D8] placeholder-[#333] border-[#1F1F1F] focus:border-[#C14F3A]`}
+                    className="w-full px-0 py-3 bg-transparent border-b border-white/[0.08] focus:outline-none transition-colors duration-500 resize-none font-sans text-sm sm:text-base placeholder-white/10"
                     style={{ color: colors.text }}
                     placeholder="Tell me about your project..."
                   />
                   <motion.div
-                    className="absolute bottom-0 left-0 h-[2px] bg-[#C14F3A]"
+                    className="absolute bottom-0 left-0 h-[1px]"
                     initial={{ scaleX: 0 }}
                     animate={{ scaleX: focusedField === "message" ? 1 : 0 }}
-                    transition={{ duration: 0.4, ease: [0.215, 0.61, 0.355, 1] }}
-                    style={{ transformOrigin: "left" }}
+                    transition={{ duration: 0.4 }}
+                    style={{ transformOrigin: "left", background: "linear-gradient(90deg, #7B68EE, #C5A55A)" }}
                   />
                 </div>
               </motion.div>
 
-              <MagneticWrap strength={0.15}>
-                <motion.button
-                  type="submit"
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.97 }}
-                  disabled={isSubmitted}
-                  className={`w-full py-4 flex items-center justify-center gap-2 uppercase tracking-wider text-sm transition-all duration-500 ${
-                    isSubmitted
-                      ? "bg-[#9CAF88] text-[#F4E8D8] border-2 border-[#9CAF88]"
-                      : "btn-grunge bg-[#C14F3A] text-[#F4E8D8] hover:bg-transparent hover:text-[#C14F3A]"
-                  }`}
-                >
-                  {isSubmitted ? (
-                    <>
-                      <motion.div
-                        initial={{ scale: 0, rotate: -180 }}
-                        animate={{ scale: 1, rotate: 0 }}
-                        className="w-5 h-5 border-2 border-[#F4E8D8] border-t-transparent rounded-full animate-spin"
-                      />
-                      Message Sent!
-                    </>
-                  ) : (
-                    <>
-                      <Send size={16} />
-                      Send Message
-                    </>
-                  )}
-                </motion.button>
-              </MagneticWrap>
+              <motion.button
+                type="submit"
+                whileHover={{ scale: 1.02, y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                disabled={isSubmitted}
+                className={`w-full py-4 rounded-full flex items-center justify-center gap-2 font-sans text-sm tracking-wide transition-all duration-500 ${
+                  isSubmitted
+                    ? "bg-[#5BA8A0]/20 text-[#5BA8A0] border border-[#5BA8A0]/30"
+                    : "bg-gradient-to-r from-[#C5A55A] to-[#E8D5A0] text-[#0B0B0B] font-medium hover:shadow-[0_8px_30px_rgba(197,165,90,0.3)]"
+                }`}
+              >
+                {isSubmitted ? (
+                  <>
+                    <motion.div
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"
+                    />
+                    Message Sent!
+                  </>
+                ) : (
+                  <>
+                    <Send size={14} />
+                    Send Message
+                  </>
+                )}
+              </motion.button>
             </form>
           </motion.div>
 
@@ -185,83 +180,68 @@ export function ContactPage() {
           <motion.div
             initial={{ opacity: 0, x: 40 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.5, ease: [0.215, 0.61, 0.355, 1] }}
+            transition={{ duration: 0.8, delay: 0.5 }}
             className="space-y-8"
           >
             <div>
-              <LineReveal delay={0.3}>
-                <h2 className="text-2xl sm:text-3xl font-black uppercase italic mb-8 sm:mb-10" style={{ color: colors.text }}>
-                  Get in <span style={{ color: colors.accent }}>Touch</span>
-                </h2>
-              </LineReveal>
+              <h2 className="font-serif text-2xl sm:text-3xl italic mb-8 sm:mb-10" style={{ color: colors.text }}>
+                Get in <span className="text-[#C5A55A]">Touch</span>
+              </h2>
 
-              <div className="space-y-6">
+              <div className="space-y-5">
                 {contactInfo.map((info, index) => (
                   <motion.div
                     key={info.label}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.6 + index * 0.1, ease: [0.215, 0.61, 0.355, 1] }}
+                    transition={{ duration: 0.6, delay: 0.6 + index * 0.1 }}
                   >
-                    <MagneticWrap strength={0.15}>
-                      <motion.div
-                        whileHover={{ x: 6 }}
-                        transition={{ type: "spring", damping: 15, stiffness: 200 }}
-                        className="flex items-start gap-4 group py-2"
-                        onHoverStart={() => playHover()}
-                      >
-                        <div className={`w-10 h-10 sm:w-11 sm:h-11 border flex items-center justify-center group-hover:bg-[#C14F3A] group-hover:border-[#C14F3A] transition-all duration-300 flex-shrink-0 rounded-full ${
-                          theme === "darkroom" ? "border-[#333]" : "border-[#2A2A2A]/30"
-                        }`}>
-                          <info.icon className="group-hover:text-[#F4E8D8] transition-colors" size={16} style={{ color: colors.text }} />
-                        </div>
-                        <div>
-                          <p className="text-[10px] uppercase tracking-[0.2em] mb-1" style={{ color: colors.textMuted }}>{info.label}</p>
-                          {info.href ? (
-                            <a href={info.href} className="hover:text-[#C14F3A] transition-colors text-sm sm:text-base flex items-center gap-1 group/link" style={{ color: colors.text }}>
-                              {info.value}
-                              <ArrowUpRight size={12} className="opacity-0 group-hover/link:opacity-100 transition-opacity" />
-                            </a>
-                          ) : (
-                            <p className="text-sm sm:text-base" style={{ color: colors.text }}>{info.value}</p>
-                          )}
-                        </div>
-                      </motion.div>
-                    </MagneticWrap>
+                    <motion.div
+                      whileHover={{ x: 6 }}
+                      className="flex items-start gap-4 group py-2"
+                    >
+                      <div className="w-10 h-10 border border-white/[0.08] flex items-center justify-center group-hover:border-[#C5A55A] group-hover:bg-[#C5A55A]/10 transition-all duration-300 rounded-full flex-shrink-0">
+                        <info.icon className="text-[#F5F0E8]/60 group-hover:text-[#C5A55A] transition-colors" size={15} />
+                      </div>
+                      <div>
+                        <p className="font-mono text-[10px] tracking-[0.2em] uppercase mb-1 text-[#8A8A7A]">{info.label}</p>
+                        {info.href ? (
+                          <a href={info.href} className="font-sans text-sm hover:text-[#C5A55A] transition-colors flex items-center gap-1 group/link" style={{ color: colors.text }}>
+                            {info.value}
+                            <ArrowUpRight size={11} className="opacity-0 group-hover/link:opacity-100 transition-opacity" />
+                          </a>
+                        ) : (
+                          <p className="font-sans text-sm" style={{ color: colors.text }}>{info.value}</p>
+                        )}
+                      </div>
+                    </motion.div>
                   </motion.div>
                 ))}
               </div>
             </div>
 
             {/* Social */}
-            <div className="bg-[#2A2A2A] p-6 sm:p-8 textured-bg">
-              <h3 className="text-[#E0A458] uppercase tracking-[0.2em] mb-5 text-[10px]">Follow My Work</h3>
-              <div className="space-y-4">
+            <div className="glass-card p-6 sm:p-8">
+              <h3 className="font-mono text-[10px] tracking-[0.25em] uppercase mb-5 text-[#C5A55A]/60">Follow My Work</h3>
+              <div className="space-y-3">
                 {socialLinks.map((social, index) => (
-                  <a
-                    key={social.label}
-                    href={social.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <MagneticWrap strength={0.2}>
-                      <motion.div
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.5, delay: 0.8 + index * 0.1, ease: [0.215, 0.61, 0.355, 1] }}
-                        whileHover={{ x: 6 }}
-                        className="flex items-center gap-4 group py-2"
-                      >
-                        <div className="w-9 h-9 border border-[#F4E8D8]/20 flex items-center justify-center group-hover:border-[#C14F3A] group-hover:bg-[#C14F3A] transition-all duration-300 rounded-full">
-                          <social.icon className="text-[#F4E8D8]" size={14} />
-                        </div>
-                        <div>
-                          <p className="text-[#F4E8D8] group-hover:text-[#E0A458] transition-colors text-sm">{social.label}</p>
-                          <p className="text-[#9CAF88] text-xs">{social.handle}</p>
-                        </div>
-                        <ArrowUpRight size={12} className="ml-auto text-[#F4E8D8]/0 group-hover:text-[#C14F3A] transition-all" />
-                      </motion.div>
-                    </MagneticWrap>
+                  <a key={social.label} href={social.href} target="_blank" rel="noopener noreferrer">
+                    <motion.div
+                      initial={{ opacity: 0, x: -15 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.5, delay: 0.8 + index * 0.1 }}
+                      whileHover={{ x: 6 }}
+                      className="flex items-center gap-4 group py-2"
+                    >
+                      <div className="w-9 h-9 border border-white/[0.08] flex items-center justify-center group-hover:border-[#C5A55A] group-hover:bg-[#C5A55A]/10 transition-all duration-300 rounded-full">
+                        <social.icon className="text-[#F5F0E8]/60" size={14} />
+                      </div>
+                      <div>
+                        <p className="font-sans text-sm group-hover:text-[#C5A55A] transition-colors" style={{ color: colors.text }}>{social.label}</p>
+                        <p className="font-sans text-xs text-[#8A8A7A]">{social.handle}</p>
+                      </div>
+                      <ArrowUpRight size={12} className="ml-auto text-transparent group-hover:text-[#C5A55A] transition-all" />
+                    </motion.div>
                   </a>
                 ))}
               </div>
@@ -271,18 +251,18 @@ export function ContactPage() {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 1, ease: [0.215, 0.61, 0.355, 1] }}
-              className={`border p-5 sm:p-6 border-[#1F1F1F]`}
+              transition={{ duration: 0.6, delay: 1 }}
+              className="glass-card p-5 sm:p-6"
             >
               <div className="flex items-start gap-4">
                 <motion.div
                   animate={{ scale: [1, 1.3, 1] }}
                   transition={{ duration: 2, repeat: Infinity }}
-                  className="w-3 h-3 bg-[#9CAF88] rounded-full mt-1 flex-shrink-0"
+                  className="w-3 h-3 bg-[#5BA8A0] rounded-full mt-1 flex-shrink-0"
                 />
                 <div>
-                  <h4 className="font-black uppercase mb-2 text-sm" style={{ color: colors.text }}>Currently Available</h4>
-                  <p className="text-xs sm:text-sm leading-relaxed" style={{ color: colors.textMuted }}>
+                  <h4 className="font-sans font-medium text-sm mb-2" style={{ color: colors.text }}>Currently Available</h4>
+                  <p className="font-sans text-xs sm:text-sm leading-relaxed text-[#8A8A7A]">
                     Accepting select projects for Q2/Q3 2026. Book early to secure your spot.
                   </p>
                 </div>
